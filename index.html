@@ -1,0 +1,79 @@
+<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HSK 1–2 карточкалары</title>
+<meta name="claude:search" content="Flashcards for Chinese vocabulary from HSK 1 and HSK 2 textbooks, lessons 1–7, in Kazakh. Tap a card to see pinyin and translation, listen, shuffle and mark learned words.">
+<style>
+:root{--bg:#f6f1e8;--card:#fffdf8;--ink:#231f1c;--mut:#776d62;--acc:#b63a2b;--line:#ddd2c2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#181513;--card:#242019;--ink:#f2ebe0;--mut:#a89d8f;--acc:#e8705e;--line:#3d362d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#181513;--card:#242019;--ink:#f2ebe0;--mut:#a89d8f;--acc:#e8705e;--line:#3d362d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:16px;max-width:480px;margin-inline:auto}
+.row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1;min-width:0}
+button,select{font:inherit;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#card{width:100%;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid var(--line);border-radius:22px;padding:20px}
+.hz{font-size:72px;font-family:"Kaiti SC",KaiTi,serif;line-height:1.1}.py{font-size:28px;color:var(--acc)}.kz{font-size:24px;text-align:center}.m{color:var(--mut);font-size:14px}
+#ok{border-color:var(--acc);color:var(--acc)}
+#quiz{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}#quiz[hidden]{display:none}#quiz>*{flex-shrink:0;width:100%;max-width:448px;margin-inline:auto}
+.opt:disabled{color:var(--ink)}.opt.yes{border:2px solid #2e8b57;background:#2e8b5733}.opt.no{border:2px solid var(--acc);background:#b63a2b33}.py{text-align:center}
+</style></head><body>
+<div class="row"><select id="f"></select></div>
+<b>📝 Тест бөлімі</b>
+<div class="row"><button id="test">Жатталған сөздер</button><button id="testAll">Барлық сөздер</button></div>
+<b>🀄 Карточкалар</b>
+<div class="m" id="st"></div>
+<div id="quiz" hidden></div>
+<div class="row"><button id="card"></button></div>
+<div class="row"><button id="prev">← Артқа</button><button id="say">🔊 Тыңдау</button><button id="next">Келесі →</button></div>
+<div class="row"><button id="ok">✓ Жаттадым</button><button id="mix">🔀 Араластыру</button></div>
+<div class="row"><button id="rev">Кері режим: өшік</button><button id="reset">Қайта бастау</button></div>
+<script>
+const D={
+"1.1":"对不起,duìbuqǐ,кешіріңіз;好,hǎo,жақсы;没关系,méi guānxi,оқасы жоқ;你,nǐ,сен;您,nín,сіз;你们,nǐmen,сендер",
+"1.2":"不客气,bú kèqi,оқасы жоқ (рақметке жауап);不,bù,жоқ / емес;再见,zàijiàn,сау болыңыз;谢谢,xièxie,рақмет",
+"1.3":"叫,jiào,аталу / шақыру;老师,lǎoshī,мұғалім;吗,ma,ма / ме (сұраулық шылау);名字,míngzi,есім;人,rén,адам;什么,shénme,не;是,shì,болу (…болып табылады);我,wǒ,мен;学生,xuésheng,оқушы / студент;中国,Zhōngguó,Қытай;美国,Měiguó,АҚШ",
+"1.4":"的,de,-ның / -нің (тәуелдік шылау);汉语,Hànyǔ,қытай тілі;哪,nǎ,қай;呢,ne,ше? (сұраулық шылау);朋友,péngyou,дос;谁,shéi,кім;他,tā,ол (ер);她,tā,ол (әйел);同学,tóngxué,сыныптас / курстас;国,guó,ел",
+"1.5":"一,yī,бір;二,èr,екі;三,sān,үш;四,sì,төрт;五,wǔ,бес;六,liù,алты;七,qī,жеті;八,bā,сегіз;九,jiǔ,тоғыз;十,shí,он;大,dà,үлкен (жасы);多,duō,қаншалықты / көп;几,jǐ,неше;家,jiā,үй / отбасы;了,le,өзгерісті білдіретін шылау;女儿,nǚ'ér,қыз (бала);岁,suì,жас;有,yǒu,бар болу;口,kǒu,отбасы мүшесін санау сөзі;今年,jīnnián,биыл",
+"1.6":"菜,cài,тағам / көкөніс;读,dú,оқу;很,hěn,өте;会,huì,істей алу (үйренген);妈妈,māma,ана;说,shuō,сөйлеу / айту;写,xiě,жазу;怎么,zěnme,қалай;字,zì,әріп / иероглиф;做,zuò,істеу / жасау;汉字,Hànzì,қытай иероглифі",
+"1.7":"号,hào,күні (айдың);今天,jīntiān,бүгін;看,kàn,қарау / оқу;明天,míngtiān,ертең;请,qǐng,өтінемін;去,qù,бару;书,shū,кітап;星期,xīngqī,апта;学校,xuéxiào,мектеп;月,yuè,ай;昨天,zuótiān,кеше",
+"2.1":"觉得,juéde,ойлау / сезіну;旅游,lǚyóu,саяхаттау;它,tā,ол (зат, жануар);踢足球,tī zúqiú,футбол ойнау;为什么,wèi shénme,неге;新,xīn,жаңа;眼睛,yǎnjing,көз;要,yào,қалау;也,yě,да / де;一起,yìqǐ,бірге;运动,yùndòng,спорт / жаттығу;最,zuì,ең",
+"2.2":"出,chū,шығу;高,gāo,биік / ұзын бойлы;忙,máng,қолы бос емес;每,měi,әр;跑步,pǎo bù,жүгіру;起床,qǐ chuáng,төсектен тұру;身体,shēntǐ,дене / денсаулық;生病,shēng bìng,ауырып қалу;时间,shíjiān,уақыт;休息,xiūxi,демалу;药,yào,дәрі;早上,zǎoshang,таңертең;知道,zhīdào,білу;米,mǐ,метр;出院,chū yuàn,ауруханадан шығу",
+"2.3":"报纸,bàozhǐ,газет;房间,fángjiān,бөлме;红,hóng,қызыл;牛奶,niúnǎi,сүт;旁边,pángbiān,жаны / қасы;千,qiān,мың;手表,shǒubiǎo,қол сағаты;送,sòng,сыйлау / жеткізу;颜色,yánsè,түс (рең);一下,yíxià,бір рет (сәл ғана);丈夫,zhàngfu,күйеу;真,zhēn,шынымен;左边,zuǒbian,сол жақ;粉色,fěnsè,қызғылт түс;粉,fěn,қызғылт;红色,hóngsè,қызыл түс",
+"2.4":"长,cháng,ұзын;非常,fēicháng,өте, аса;给,gěi,-ға / -ге (беру);介绍,jièshào,таныстыру;开始,kāishǐ,бастау;快乐,kuàilè,көңілді / бақытты;两,liǎng,екі (санағанда);生日,shēngrì,туған күн;晚上,wǎnshang,кешке;问,wèn,сұрау;已经,yǐjīng,әлдеқашан;接,jiē,қабылдау / қарсы алу;帮,bāng,көмектесу",
+"2.5":"吧,ba,ұсыныс шылауы (-йық / -ші);对,duì,-ға / -ге (қатысты);还,hái,біршама / әжептәуір;件,jiàn,киімді санау сөзі;就,jiù,сонда / дереу (қорытынды);咖啡,kāfēi,кофе;考试,kǎoshì,емтихан;可以,kěyǐ,жаман емес;意思,yìsi,мағына;鱼,yú,балық;准备,zhǔnbèi,дайындалу / жоспарлау;不错,búcuò,тәп-тәуір;外面,wàimiàn,сырт / далада;以后,yǐhòu,кейін",
+"2.6":"打篮球,dǎ lánqiú,баскетбол ойнау;好吃,hǎochī,дәмді;姐姐,jiějie,әпке;门,mén,есік;面条,miàntiáo,кеспе;所以,suǒyǐ,сондықтан;外,wài,сырт;羊肉,yángròu,қой еті;因为,yīnwèi,өйткені;游泳,yóu yǒng,жүзу;公斤,gōngjīn,килограмм;经常,jīngcháng,жиі;自行车,zìxíngchē,велосипед",
+"2.7":"到,dào,жету / келу;公共汽车,gōnggòng qìchē,автобус;公司,gōngsī,компания;机场,jīchǎng,әуежай;教室,jiàoshì,сынып бөлмесі;快,kuài,жылдам;离,lí,-дан қашықтықта;路,lù,жол;慢,màn,баяу;小时,xiǎoshí,сағат (ұзақтық);远,yuǎn,алыс;走,zǒu,жаяу жүру;过,guò,(уақыт) өткізу"};
+const W=Object.entries(D).flatMap(([k,v])=>v.split(";").map(s=>{const[h,p,t]=s.split(",");return{k,h,p,t:s.slice(h.length+p.length+2)}}));
+const $=id=>document.getElementById(id);
+let known=new Set,list=[],i=0,flip=false,rev=false;
+try{known=new Set(JSON.parse(localStorage.getItem("known")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("known",JSON.stringify([...known]))}catch(e){}};
+$("f").innerHTML=[["","Барлығы (14 сабақ)"],["1.","HSK 1: 1–7"],["2.","HSK 2: 1–7"],...Object.keys(D).map(k=>[k,"HSK "+k[0]+" · "+k[2]+"-сабақ"])].map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+const pool=()=>W.filter(w=>w.k.startsWith($("f").value));
+function load(){list=pool().filter(w=>!known.has(w.k+w.h));i=0;flip=false;show()}
+function show(){const all=pool(),w=list[i];
+$("st").textContent=`${list.length?i+1:0} / ${list.length} · жатталды: ${all.filter(w=>known.has(w.k+w.h)).length} / ${all.length}`;
+if(!w){$("card").innerHTML='<div class="kz">🎉 Бәрін жаттадыңыз!</div>';return}
+const hz=`<div class="hz" lang="zh-CN" style="font-size:${w.h.length>3?52:72}px">${w.h}</div>`;
+$("card").innerHTML=(flip?(rev?hz:"")+`<div class="py">${w.p}</div><div class="kz">${w.t}</div>`+(rev?"":`<div class="m" lang="zh-CN">${w.h}</div>`):(rev?`<div class="kz">${w.t}</div>`:hz))+`<div class="m">HSK ${w.k[0]} · ${w.k[2]}-сабақ${flip?"":" · аудару үшін басыңыз"}</div>`}
+const go=d=>{if(list.length){i=(i+d+list.length)%list.length;flip=false;show()}};
+$("card").onclick=()=>{flip=!flip;show()};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("say").onclick=()=>{if(list[i]&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(list[i].h);u.lang="zh-CN";u.rate=.8;speechSynthesis.speak(u)}};
+$("ok").onclick=()=>{if(!list[i])return;known.add(list[i].k+list[i].h);save();list.splice(i,1);i=i%list.length||0;flip=false;show()};
+$("mix").onclick=()=>{for(let a=list.length-1;a>0;a--){const b=Math.random()*(a+1)|0;[list[a],list[b]]=[list[b],list[a]]}i=0;flip=false;show()};
+$("rev").onclick=()=>{rev=!rev;$("rev").textContent="Кері режим: "+(rev?"қосулы":"өшік");flip=false;show()};
+$("reset").onclick=()=>{pool().forEach(w=>known.delete(w.k+w.h));save();load()};
+const mixed=a=>{a=[...a];for(let x=a.length-1;x>0;x--){const y=Math.random()*(x+1)|0;[a[x],a[y]]=[a[y],a[x]]}return a};
+let qs=[],n=0,score=0,allMode=false;
+const box=$("quiz");
+function startQuiz(){qs=mixed(pool().filter(w=>allMode||known.has(w.k+w.h)));n=0;score=0;box.hidden=false;ask()}
+function ask(){const w=qs[n];
+if(!w){box.innerHTML=`<div class="kz">${qs.length?`Нәтиже: ${score} / ${qs.length}`:"Бұл бөлімде жатталған сөз жоқ. Алдымен карточкада «✓ Жаттадым» басыңыз."}</div>${qs.length?'<button id="again">Қайта тапсыру</button>':""}<button id="exit">Карточкаларға оралу</button>`;if(qs.length)$("again").onclick=startQuiz;$("exit").onclick=()=>box.hidden=true;return}
+const wrong=mixed(W.filter(x=>x.t!==w.t&&x.h!==w.h)).filter((x,j,a)=>a.findIndex(y=>y.t===x.t)===j).slice(0,3);
+const opts=mixed([w,...wrong]);
+box.innerHTML=`<div class="m">Сұрақ ${n+1} / ${qs.length} · дұрыс: ${score}</div><div class="kz">${w.t}</div><div class="py">${w.p}</div>`+opts.map(o=>`<button class="opt" lang="zh-CN"><span style="font-size:30px">${o.h}</span></button>`).join("")+`<button id="go" hidden>Келесі →</button><button id="exit">Тесттен шығу</button>`;
+const b=[...box.querySelectorAll(".opt")];
+b.forEach((el,j)=>el.onclick=()=>{const good=opts[j]===w;if(good)score++;b.forEach((x,m)=>{x.disabled=true;if(opts[m]===w){x.className="opt yes";x.insertAdjacentText("afterbegin","✓ ")}});if(!good){el.className="opt no";el.insertAdjacentText("afterbegin","✗ ")}$("go").hidden=false});
+$("go").onclick=()=>{n++;ask()};$("exit").onclick=()=>box.hidden=true}
+$("test").onclick=()=>{allMode=false;startQuiz()};
+$("testAll").onclick=()=>{allMode=true;startQuiz()};
+$("f").onchange=load;load();
+</script></body></html>
